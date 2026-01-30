@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система подсчёта коров</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 4px solid #92400e;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        /* Верхняя секция - загрузка и управление */
+        .top-section {
+            padding: 25px;
+            background: #fefce8;
+            border-bottom: 3px solid #fbbf24;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .upload-area-container {
+            background: white;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+        }
+        
+        .upload-area {
+            border: 2px dashed #f59e0b;
+            border-radius: 8px;
+            padding: 30px 15px;
+            text-align: center;
+            background: #fffbeb;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .upload-area:hover {
+            border-color: #d97706;
+            background: #fef3c7;
+        }
+        
+        .upload-area i {
+            font-size: 42px;
+            color: #d97706;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .upload-area p {
+            color: #78350f;
+            font-size: 0.9rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .selected-file {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fef3c7;
+            border-radius: 6px;
+            border-left: 4px solid #f59e0b;
+            display: none;
+            font-size: 0.9rem;
+            color: #78350f;
+        }
+        
+        .controls-panel {
+            background: white;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+        }
+        
+        .confidence-control {
+            margin-bottom: 20px;
+        }
+        
+        .confidence-control label {
+            display: block;
+            margin-bottom: 8px;
+            color: #78350f;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        .confidence-slider {
+            width: 100%;
+            height: 8px;
+            background: #fef3c7;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .confidence-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: #d97706;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .confidence-value {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f59e0b;
+            color: white;
+            border-radius: 4px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .btn:hover {
+            box-shadow: 0 5px 15px rgba(217, 119, 6, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #e5e7eb;
+            cursor: not-allowed;
+        }
+        
+        .history-container {
+            margin-top: 25px;
+            background: white;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+        }
+        
+        .history-container h3 {
+            color: #78350f;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #fbbf24;
+            padding-bottom: 8px;
+        }
+        
+        .history-list {
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #fffbeb;
+            border-radius: 6px;
+            border-left: 4px solid #f59e0b;
+            font-size: 0.9rem;
+        }
+        
+        .history-item strong {
+            color: #78350f;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .history-item small {
+            color: #92400e;
+            opacity: 0.8;
+        }
+        
+        /* Нижняя секция - результаты */
+        .bottom-section {
+            padding: 25px;
+            background: white;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .image-container {
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fffbeb;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+        
+        .results-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stats-container {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 3px solid #92400e;
+            display: none;
+        }
+        
+        .stats-container h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .stat-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .download-container {
+            background: white;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+            display: none;
+        }
+        
+        .download-container h3 {
+            color: #78350f;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .download-container p {
+            color: #92400e;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-download {
+            background: linear-gradient(to right, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .btn-download:hover {
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Сообщения */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #fef3c7;
+            border-top: 4px solid #f59e0b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #dc2626;
+            display: none;
+            font-size: 0.9rem;
+        }
+        
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #10b981;
+            display: none;
+            font-size: 0.9rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 6px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .top-section, .bottom-section {
+                padding: 20px;
+            }
+            
+            .controls-grid {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <h1>Система подсчёта коров</h1>
+        </div>
+        
+        <!-- Верхняя секция: загрузка, управление и история -->
+        <div class="top-section">
+            <div class="controls-grid">
+                <!-- Загрузка файла -->
+                <div class="upload-area-container">
+                    <div class="upload-area" id="uploadArea">
+                        <h3>Выберите изображение</h3>
+                        <p>(JPG, PNG, WEBP)</p>
+                        <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    </div>
+                    <div class="selected-file" id="selectedFile">
+                        Файл: <span id="fileName"></span>
+                    </div>
+                </div>
+                
+                <!-- Управление -->
+                <div class="controls-panel">
+                    <div class="confidence-control">
+                        <label>Порог уверенности: <span class="confidence-value" id="confidenceValue">0.25</span></label>
+                        <input type="range" id="confidence" class="confidence-slider" 
+                               min="0.1" max="0.9" step="0.05" value="0.25">
+                    </div>
+                    
+                    <button class="btn" id="processBtn" onclick="processImage()" disabled>
+                        Запуск
+                    </button>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Обработка изображения...</p>
+                    </div>
+                    
+                    <div class="error-message" id="errorMessage"></div>
+                    <div class="success-message" id="successMessage"></div>
+                </div>
+            </div>
+            
+            <!-- История запросов -->
+            <div class="history-container">
+                <h3>История обработок</h3>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+        
+        <!-- Нижняя секция: результаты и отчет -->
+        <div class="bottom-section">
+            <div class="results-grid">
+                <!-- Изображение -->
+                <div class="image-container" id="resultImageContainer">
+                    <p style="color: #92400e;">Выбранное изображение</p>
+                </div>
+                
+                <!-- Боковая панель -->
+                <div class="results-sidebar">
+                    <!-- Статистика -->
+                    <div class="stats-container" id="statsContainer">
+                        <h3>Статистика</h3>
+                        <div class="stat-item">
+                            <span>Количество коров:</span>
+                            <strong id="cowCount">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Количество объектов:</span>
+                            <strong id="totalObjects">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Средняя уверенность:</span>
+                            <strong id="avgConfidence">0.000</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Время работы:</span>
+                            <strong id="processingTime">0.000</strong> сек
+                        </div>
+                    </div>
+                    
+                    <!-- Скачивание отчета -->
+                    <div class="download-container" id="downloadSection">
+                        <h3>Скачать отчет</h3>
+                        <a id="pdfDownload" href="#" class="btn-download" download>
+                            Скачать PDF отчет
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const selectedFile = document.getElementById('selectedFile');
+        const fileName = document.getElementById('fileName');
+        const processBtn = document.getElementById('processBtn');
+        const confidenceSlider = document.getElementById('confidence');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const resultImageContainer = document.getElementById('resultImageContainer');
+        const statsContainer = document.getElementById('statsContainer');
+        const downloadSection = document.getElementById('downloadSection');
+        const historyList = document.getElementById('historyList');
+        
+        // Обновление значения confidence
+        confidenceSlider.oninput = function() {
+            confidenceValue.textContent = this.value;
+        }
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#d97706';
+            uploadArea.style.transform = 'translateY(-5px)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#f59e0b';
+            uploadArea.style.transform = 'translateY(0)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#f59e0b';
+            uploadArea.style.transform = 'translateY(0)';
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+        
+        // Клик по области загрузки
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // Выбор файла
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        function handleFileSelect() {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                fileName.textContent = file.name;
+                selectedFile.style.display = 'block';
+                processBtn.disabled = false;
+                
+                // Показываем превью
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resultImageContainer.innerHTML = `<img src="${e.target.result}" alt="Загруженное изображение">`;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Обработка изображения
+        async function processImage() {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            // Показываем загрузку
+            loading.style.display = 'block';
+            processBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('confidence', confidenceSlider.value);
+            
+            try {
+                const response = await fetch('/api/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Показываем результат
+                    resultImageContainer.innerHTML = `<img src="${data.processed_image_url}" alt="Результат детекции">`;
+                    
+                    // Обновляем статистику
+                    document.getElementById('cowCount').textContent = data.cow_count;
+                    document.getElementById('totalObjects').textContent = data.total_objects;
+                    document.getElementById('avgConfidence').textContent = data.average_confidence;
+                    document.getElementById('processingTime').textContent = data.processing_time;
+                    statsContainer.style.display = 'block';
+                    
+                    // Настраиваем скачивание PDF
+                    const pdfLink = document.getElementById('pdfDownload');
+                    pdfLink.href = data.pdf_report_url;
+                    pdfLink.download = `cow_report_${new Date().toISOString().slice(0,10)}.pdf`;
+                    downloadSection.style.display = 'block';
+                    
+                    // Показываем сообщение об успехе
+                    successMessage.textContent = `Найдено ${data.cow_count} коров!`;
+                    successMessage.style.display = 'block';
+                    
+                    // Обновляем историю
+                    loadHistory();
+                } else {
+                    throw new Error(data.detail || 'Ошибка обработки');
+                }
+            } catch (error) {
+                errorMessage.textContent = `Ошибка: ${error.message}`;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                processBtn.disabled = false;
+            }
+        }
+        
+        // Загрузка истории
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const history = await response.json();
+                
+                historyList.innerHTML = '';
+                
+                history.slice(-8).reverse().forEach(item => {
+                    const date = new Date(item.timestamp).toLocaleString();
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <strong>${item.filename}</strong>
+                        <small>${date}</small><br>
+                        Коров: ${item.cow_count}, Время: ${item.processing_time}с
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки истории:', error);
+            }
+        }
+        
+        // Загружаем историю при загрузке страницы
+        window.onload = loadHistory;
+    </script>
+</body>
+</html>
